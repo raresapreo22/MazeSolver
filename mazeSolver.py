@@ -12,19 +12,19 @@ titlu.place(x=500, y=100, anchor="center")
 
 #Informatii Utilizare Aplicatie
 regulaText = Label(fereastra, text="Labirintul Trebuie Sa Fie Format Numai Din Caracterele # si . Acestea Reprezentand peretele -> # si drumul -> .", font=("Arial", 13, "italic"), fg="white")
-regulaText.place(x=20, y=180)
+regulaText.place(x=20, y=150)
 
 #Caseta De Input A Labirintului/Matricei
-casetaIntrare = Text(fereastra, width=35, height=20, highlightbackground="gray", highlightthickness=2, highlightcolor="white")
+casetaIntrare = Text(fereastra, width=55, height=30, highlightbackground="gray", highlightthickness=2, highlightcolor="white")
 casetaIntrare.place(x=250, y=400, anchor="center")
 text_informativ_intrare = Label(fereastra, text="Adauga Labirintul AICI", font=("Italic", 13, "bold"),fg="white")
-text_informativ_intrare.place(x=250, y=550, anchor="center")
+text_informativ_intrare.place(x=250, y=650, anchor="center")
 
 #Caseta De Output A Labirintului/Matricei
-casetaIesire = Text(fereastra, width=35, height=20, highlightbackground="gray", highlightthickness=2, highlightcolor="white")
+casetaIesire = Text(fereastra, width=55, height=30, highlightbackground="gray", highlightthickness=2, highlightcolor="white")
 casetaIesire.place(x=750, y=400, anchor="center")
 text_informativ_iesire = Label(fereastra, text="Labirintul Rezolvat Apare AICI", font=("Italic", 13, "bold"),fg="white")
-text_informativ_iesire.place(x=750, y=550, anchor="center")
+text_informativ_iesire.place(x=750, y=650, anchor="center")
 
 #Tag Pentru Culoarea Drumului Rezolvat
 casetaIesire.tag_config("drum", foreground="#00FF00")
@@ -140,7 +140,7 @@ def rezolvaButon():
 
 #Button De Start Maze Solver
 buton = Button(fereastra, text="Solve!", font=("Arial", 16, "bold"), bg="Green", fg="black", command=rezolvaButon)
-buton.place(x=500, y=600, anchor="center")
+buton.place(x=500, y=650, anchor="center")
 
 fereastra.mainloop()
 
