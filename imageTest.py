@@ -2,8 +2,7 @@ from PIL import Image
 from collections import deque
 
 #Imaginea Originala
-imagineOriginala = Image.open("test.jpg").convert("RGB")
-
+imagineOriginala = Image.open("ok.jpg.avif").convert("RGB")
 #Copia Imaginii Originale
 imagine = imagineOriginala.convert("L")
 m, n = imagine.size
@@ -166,8 +165,7 @@ a[i][j]=2
 for i in range(n):
     for j in range(m):
         if a[i][j]==2:
-            imagineOriginala.putpixel((j+jmin,i+imin),(0,255,0))
+            imagineOriginala.putpixel((j+jmin,i+imin),(255,0,0))
 
 #Salvarea Si Afisarea Imaginii Rezolvate
-imagineOriginala.save("mazeRezolvat.png")
 imagineOriginala.show()
