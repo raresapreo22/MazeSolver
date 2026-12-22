@@ -1,6 +1,11 @@
 from collections import deque
+import tkinter
 from tkinter import *
 from tkmacosx import Button
+from tkinter import filedialog
+from PIL import Image
+
+
 #Creez Terminalul Aplicatiei Unde Va Rula Programul MazeSolver
 fereastra = Tk()
 fereastra.title("Maze Solver")
@@ -8,49 +13,120 @@ fereastra.geometry("1000x700")
 
 #Titlu Aplicatie
 titlu = Label(fereastra, text="Maze Solver", font=("Arial", 30, "bold"),fg="red")
-titlu.place(x=500, y=100, anchor="center")
+titlu.place(x=500, y=70, anchor="center")
 
-#Informatii Utilizare Aplicatie
-regulaText = Label(fereastra, text="Labirintul Trebuie Sa Fie Format Numai Din Caracterele # si . Acestea Reprezentand peretele -> # si drumul -> .", font=("Arial", 13, "italic"), fg="white")
-regulaText.place(x=20, y=150)
+infoTxt = Label(fereastra, text="Image Path:", font=("Helvetica", 15, "bold"), fg="white")
+infoTxt.place(x=500, y=260, anchor="center")
 
-#Caseta De Input A Labirintului/Matricei
-casetaIntrare = Text(fereastra, width=55, height=30, highlightbackground="gray", highlightthickness=2, highlightcolor="white")
-casetaIntrare.place(x=250, y=400, anchor="center")
-text_informativ_intrare = Label(fereastra, text="Adauga Labirintul AICI", font=("Italic", 13, "bold"),fg="white")
-text_informativ_intrare.place(x=250, y=650, anchor="center")
+casetaPath = Text(fereastra, width=75, height=3, highlightbackground="gray", highlightthickness=2, highlightcolor="white")
+casetaPath.place(x=500, y=300, anchor="center")
 
-#Caseta De Output A Labirintului/Matricei
-casetaIesire = Text(fereastra, width=55, height=30, highlightbackground="gray", highlightthickness=2, highlightcolor="white")
-casetaIesire.place(x=750, y=400, anchor="center")
-text_informativ_iesire = Label(fereastra, text="Labirintul Rezolvat Apare AICI", font=("Italic", 13, "bold"),fg="white")
-text_informativ_iesire.place(x=750, y=650, anchor="center")
+path=""
+def setPath(entry_field):
+    print("okkkk")
+    global path
+    path=filedialog.askopenfilename(filetypes=[("Imagini", "*.png *.jpeg *.jpg *.avif")])
+    entry_field.delete(1.0, tkinter.END)
+    entry_field.insert(1.0, path)
+    return path
 
-#Tag Pentru Culoarea Drumului Rezolvat
-casetaIesire.tag_config("drum", foreground="#00FF00")
+solveButton = Button(fereastra, text="Select File:", font=("Arial", 16, "bold"), bg="White", fg="black", command = lambda:setPath(casetaPath))
+solveButton.place(x=500, y=150, anchor = "center")
 
-def rezolvaButon():
-    continut = casetaIntrare.get("1.0", "end-1c")
-    casetaIesire.delete("1.0", "end")
 
-    a = []
-    for i in continut.splitlines():
-        a.append(i.split())
+def rezolvaMaze():
+    #Imaginea Originala
+    imagineOriginala = Image.open(path).convert("RGB")
+    #Copia Imaginii Originale
+    imagine = imagineOriginala.convert("L")
+    m, n = imagine.size
 
-    #Citirea Si Verificarea Labirintului Din Fisier
-    n=len(a)
-    m=len(a[0])
+    #Transformarea Imaginii Intr-o Matrice de 0 si 1
+    a=[]
+    for i in range(n):
+        lin=[]
+        for j in range(m):
+            pixel=imagine.getpixel((j,i))
+            if pixel<128:
+                lin.append(1)
+            elif pixel>=128:
+                lin.append(0)
+        a.append(lin)
+    del imagine
+    #Determinarea Limitelor Labirintului
+    imin=n
+    imax=-1
+    jmin=m
+    jmax=-1
+
     for i in range(n):
         for j in range(m):
-            if a[i][j]!="." and a[i][j]!="#":
-                casetaIesire.insert("end", "Ai Inserat Un Labirint Incompatibil!")
-                return
-            elif a[i][j]==".":
-                a[i][j]=0
-            elif a[i][j]=="#":
-                a[i][j]=1
+            if a[i][j]==1:
+                if i<imin:
+                    imin=i
+                if i>imax:
+                    imax=i
+                if j<jmin:
+                    jmin=j
+                if j>jmax:
+                    jmax=j
 
-    #Adaugarea unei matrici de distanta initializata cu -1 pt fiecare element
+    if imax==-1:
+        print("Imaginea Nu Contine Pereti!")
+        exit()
+    #Decuparea Matricei
+    b=[]
+    for i in range(imin,imax+1):
+        lin=[]
+        for j in range(jmin,jmax+1):
+            lin.append(a[i][j])
+        b.append(lin)
+
+    a=b
+    del b
+
+    n=len(a)
+    m=len(a[0])
+
+    #Detectarea Intrarii Si Iesirii
+    iS=-1
+    jS=0
+    iF=-1
+    jF=m-1
+
+    #Cautarea Intrarii In Stanga
+    nr=0
+    for i in range(n):
+        if a[i][0]==0:
+            nr+=1
+        else:
+            nr=0
+
+        if nr==10:
+            iS=i
+            break
+
+    #Cautarea Iesirii In Dreapta
+    nr=0
+    for i in range(n):
+        if a[i][m-1]==0:
+            nr+=1
+        else:
+            nr=0
+
+        if nr==10:
+            iF=i
+            break
+
+    #Verificarea Existentei Deschiderilor
+    if iS==-1 or iF==-1:
+        print("Nu Au Fost Gasite Deschiderile!")
+        exit()
+
+    print("Start:", iS,jS)
+    print("Final:", iF,jF)
+
+    #Adaugarea Matricei De Distanta
     dist=[]
     for i in range(n):
         lin=[]
@@ -58,89 +134,81 @@ def rezolvaButon():
             lin.append(-1)
         dist.append(lin)
 
-    #Detectarea Deschiderilor Labirintului Si Creearea Pozitiei de Start
-    iS=0
-    jS=0
-    iF=0
-    jF=0
-    deschideri=[]
-    for i in range(n):
-        for j in range(m):
-            if i==0 or j==0 or i==n-1 or j==m-1:
-                if a[i][j]==0:
-                    deschideri.append((i,j))
-
-    #Verificare Daca Labirintul Are Fix 1 intrare si 1 iesire
-    if len(deschideri) !=2:
-        casetaIesire.insert("end", "Ai Inserat Un Labirint Incompatibil!")
-        return
-    else:
-        iS,jS=deschideri[0]
-        iF,jF=deschideri[1]
-
+    #Initializarea Pozitiei De Start
     i=iS
     j=jS
     dist[i][j]=0
-    print((iS, jS), (iF, jF))
 
-    #Creez o coada pentru memorarea pozitiilor de explorat
+    #Creez Coada Pentru Algoritmul Lee
     q=deque()
-    q.append((i,j))  #Adaugam coordonatele de start in coada ca primul element
+    q.append((i,j))
 
-    #Incepem parcurgerea Cozii
+    #Algoritmul Lee
     while len(q)>0:
-        i,j = q.popleft()
+        i,j=q.popleft()
+
         if j+1<m and a[i][j+1]==0 and dist[i][j+1]==-1:
             dist[i][j+1]=dist[i][j]+1
             q.append((i,j+1))
+
         if j>0 and a[i][j-1]==0 and dist[i][j-1]==-1:
             dist[i][j-1]=dist[i][j]+1
             q.append((i,j-1))
+
         if i+1<n and a[i+1][j]==0 and dist[i+1][j]==-1:
             dist[i+1][j]=dist[i][j]+1
             q.append((i+1,j))
+
         if i>0 and a[i-1][j]==0 and dist[i-1][j]==-1:
             dist[i-1][j]=dist[i][j]+1
             q.append((i-1,j))
 
-    #Coordonatele pozitiei finale
+    #Verificarea Existentei Unui Drum Valid
+    if dist[iF][jF]==-1:
+        print("Labirintul Nu Are Drum Valid!")
+        exit()
+    print("Lungimea Drumului:",dist[iF][jF])
+
+    #Coordonatele Pozitiei Finale
     i=iF
     j=jF
-    #Verificare Daca Labirintul Are Macar o Solutie Valida / Poate fi Rezolvat
-    if dist[iF][jF]==-1:
-        casetaIesire.insert("end", "Labirintul Nu Are Drum Valid Pentru Rezolvare")
-        fereastra.mainloop()
-        return
+
+    #Reconstituirea Drumului Minim
     while dist[i][j]!=0:
-        if j+1<m and dist[i][j+1] == dist[i][j]-1:
+        if j+1<m and dist[i][j+1]==dist[i][j]-1:
             a[i][j]=2
             j+=1
-        elif j>0 and dist[i][j-1] == dist[i][j]-1:
+
+        elif j>0 and dist[i][j-1]==dist[i][j]-1:
             a[i][j]=2
             j-=1
-        elif i+1<n and dist[i+1][j] == dist[i][j]-1:
+
+        elif i+1<n and dist[i+1][j]==dist[i][j]-1:
             a[i][j]=2
             i+=1
-        elif i>0 and dist[i-1][j] == dist[i][j]-1:
+
+        elif i>0 and dist[i-1][j]==dist[i][j]-1:
             a[i][j]=2
             i-=1
 
     a[i][j]=2
-                
-    #Afisarea Labirintului Rezolvat
+
+    #Colorarea Drumului Pe Imaginea Originala
     for i in range(n):
         for j in range(m):
-            if a[i][j]==0:
-                casetaIesire.insert("end", ". ")
-            elif a[i][j]==1:
-                casetaIesire.insert("end", "# ")
-            elif a[i][j]==2:
-                casetaIesire.insert("end", ". ", "drum")
-        casetaIesire.insert("end", "\n")
+            if a[i][j]==2:
+                imagineOriginala.putpixel((j+jmin, i+imin),(255,0,0))
+                imagineOriginala.putpixel((j+jmin+1, i+imin+1),(255,0,0))
+                imagineOriginala.putpixel((j+jmin-1, i+imin-1),(255,0,0))
+            
+
+    #Salvarea Si Afisarea Imaginii Rezolvate
+    imagineOriginala.show()
 
 #Button De Start Maze Solver
-buton = Button(fereastra, text="Solve!", font=("Arial", 16, "bold"), bg="Green", fg="black", command=rezolvaButon)
+buton = Button(fereastra, text="Solve!", font=("Arial", 16, "bold"), bg="Green", fg="black", command=rezolvaMaze)
 buton.place(x=500, y=650, anchor="center")
+
 
 fereastra.mainloop()
 
