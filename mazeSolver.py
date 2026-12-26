@@ -87,6 +87,42 @@ def rezolvaMaze():
 
     n=len(a)
     m=len(a[0])
+    #Matrice de Calculul Distantei fata de Pereti 
+
+    distPereti=[]
+    for i in range(n):
+        lin=[]
+        for j in range(m):
+            lin.append(-1)
+        distPereti.append(lin)
+
+    qPereti = deque()
+
+    for i in range(n):
+        for j in range(m):
+            if a[i][j]==1:
+                distPereti[i][j]=0
+                qPereti.append((i,j))
+
+    while len(qPereti)>0:
+        i,j = qPereti.popleft()
+
+        if j+1<m and distPereti[i][j+1]==-1:
+            distPereti[i][j+1]=distPereti[i][j]+1
+            qPereti.append((i,j+1))
+
+        if j>0 and distPereti[i][j-1]==-1:
+            distPereti[i][j-1]=distPereti[i][j]+1
+            qPereti.append((i,j-1))
+
+        if i+1<n and distPereti[i+1][j]==-1:
+            distPereti[i+1][j]=distPereti[i][j]+1
+            qPereti.append((i+1,j))
+
+        if i>0 and distPereti[i-1][j]==-1:
+            distPereti[i-1][j]=distPereti[i][j]+1
+            qPereti.append((i-1,j))
+
 
     #Detectarea Intrarii Si Iesirii
     iS=-1
@@ -147,19 +183,19 @@ def rezolvaMaze():
     while len(q)>0:
         i,j=q.popleft()
 
-        if j+1<m and a[i][j+1]==0 and dist[i][j+1]==-1:
+        if j+1<m and a[i][j+1]==0 and dist[i][j+1]==-1 and distPereti[i][j+1]>=10:
             dist[i][j+1]=dist[i][j]+1
             q.append((i,j+1))
 
-        if j>0 and a[i][j-1]==0 and dist[i][j-1]==-1:
+        if j>0 and a[i][j-1]==0 and dist[i][j-1]==-1 and distPereti[i][j-1]>=10:
             dist[i][j-1]=dist[i][j]+1
             q.append((i,j-1))
 
-        if i+1<n and a[i+1][j]==0 and dist[i+1][j]==-1:
+        if i+1<n and a[i+1][j]==0 and dist[i+1][j]==-1 and distPereti[i+1][j]>=10:
             dist[i+1][j]=dist[i][j]+1
             q.append((i+1,j))
 
-        if i>0 and a[i-1][j]==0 and dist[i-1][j]==-1:
+        if i>0 and a[i-1][j]==0 and dist[i-1][j]==-1 and distPereti[i-1][j]>=10:
             dist[i-1][j]=dist[i][j]+1
             q.append((i-1,j))
 
